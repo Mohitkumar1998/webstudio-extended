@@ -1,0 +1,9 @@
+{
+  "name": "@webstudio-is/tsconfig",
+  "version": "1.0.8-vclazskh.0",
+  "private": false,
+  "main": "index.js",
+  "files": [
+    "base.json"
+  ]
+}
