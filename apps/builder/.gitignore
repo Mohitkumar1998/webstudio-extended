@@ -2,6 +2,10 @@
 .vercel
 .output
 
+.env
+.env.production
+docker-compose.yaml
+
 /build/
 /public/build
 /api/index.js
