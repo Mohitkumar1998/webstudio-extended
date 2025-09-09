@@ -6,6 +6,7 @@ const env = {
   GH_CLIENT_SECRET: process.env.GH_CLIENT_SECRET,
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+  SAYUJ_AUTH_URL: process.env.SAYUJ_AUTH_URL ?? "https://sayuj.net",
 
   // Secret session key, context encode
   AUTH_SECRET: process.env.AUTH_SECRET,
@@ -65,6 +66,7 @@ const env = {
   POSTGREST_API_KEY: process.env.POSTGREST_API_KEY ?? "",
 
   SECURE_COOKIE: true,
+  MOCK_AUTH: true,
 
   // Used for project oauth login flow @todo remove ??
   AUTH_WS_CLIENT_ID: process.env.AUTH_WS_CLIENT_ID ?? "12345",

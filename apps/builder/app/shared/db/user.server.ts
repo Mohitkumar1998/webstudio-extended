@@ -76,6 +76,27 @@ export const createOrLoginWithOAuth = async (
   return newUser;
 };
 
+export const createOrLoginWithEmail = async (
+  context: AppContext,
+  userData: {
+    email: string;
+    role?: string;
+    token?: string; // optional if you just want to store reference
+  }
+): Promise<User> => {
+  const { email, role = "user" } = userData;
+
+  const newUser = await genericCreateAccount(context, {
+    email,
+    username: email.split("@")[0],
+    image: "",
+    provider: "email",
+  });
+
+  // if you want, you can store role/token in a separate table or metadata
+  return newUser;
+};
+
 export const createOrLoginWithDev = async (
   context: AppContext,
   email: string

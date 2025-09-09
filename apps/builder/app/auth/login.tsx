@@ -6,11 +6,11 @@ import {
   rawTheme,
   Text,
   theme,
+  InputField,
+  Label,
 } from "@webstudio-is/design-system";
-import { GithubIcon, GoogleIcon, WebstudioIcon } from "@webstudio-is/icons";
+import { WebstudioIcon } from "@webstudio-is/icons";
 import { Form } from "@remix-run/react";
-import { authPath } from "~/shared/router-utils";
-import { SecretLogin } from "./secret-login";
 
 const globalStyles = globalCss({
   body: {
@@ -21,18 +21,11 @@ const globalStyles = globalCss({
 
 export type LoginProps = {
   errorMessage?: string;
-  isGithubEnabled?: boolean;
-  isGoogleEnabled?: boolean;
-  isSecretLoginEnabled?: boolean;
 };
 
-export const Login = ({
-  errorMessage,
-  isGithubEnabled,
-  isGoogleEnabled,
-  isSecretLoginEnabled,
-}: LoginProps) => {
+export const Login = ({ errorMessage }: LoginProps) => {
   globalStyles();
+
   return (
     <Flex
       align="center"
@@ -63,32 +56,39 @@ export const Login = ({
 
         <TooltipProvider>
           <Flex direction="column" gap="3" css={{ width: "100%" }}>
-            <Form method="post" style={{ display: "contents" }}>
-              <Button
-                disabled={isGoogleEnabled === false}
-                prefix={<GoogleIcon size={22} />}
-                color="primary"
-                css={{ height: theme.spacing[15] }}
-                formAction={authPath({ provider: "google" })}
-              >
-                Sign in with Google
-              </Button>
-              <Button
-                disabled={isGithubEnabled === false}
-                prefix={<GithubIcon size={22} fill="currentColor" />}
-                color="ghost"
-                css={{
-                  border: `1px solid ${theme.colors.borderDark}`,
-                  height: theme.spacing[15],
-                }}
-                formAction={authPath({ provider: "github" })}
-              >
-                Sign in with GitHub
-              </Button>
+            <Form method="post" action="/auth/credentials">
+              <Flex direction="column" gap="3">
+                <Label>Email</Label>
+                <InputField
+                  type="email"
+                  name="email"
+                  placeholder="Email"
+                  required
+                />
+
+                <Label>Password</Label>
+                <InputField
+                  type="password"
+                  name="password"
+                  placeholder="Password"
+                  required
+                />
+
+                <Button
+                  color="primary"
+                  css={{
+                    height: theme.spacing[15],
+                    marginTop: theme.spacing[5],
+                  }}
+                  type="submit"
+                >
+                  Login
+                </Button>
+              </Flex>
             </Form>
-            {isSecretLoginEnabled && <SecretLogin />}
           </Flex>
         </TooltipProvider>
+
         {errorMessage ? (
           <Text align="center" color="destructive">
             {errorMessage}

@@ -71,6 +71,7 @@ const createAuthorizationContext = async (
   request: Request,
   postgrest: AppContext["postgrest"]
 ): Promise<AppContext["authorization"]> => {
+  console.log(request);
   const { authToken, isServiceCall, sessionData } =
     await extractAuthFromRequest(request);
 
@@ -84,6 +85,8 @@ const createAuthorizationContext = async (
   if (authToken != null) {
     return await createTokenAuthorizationContext(authToken, postgrest);
   }
+
+  console.log(authToken);
 
   if (sessionData?.userId != null) {
     const userId = sessionData.userId;
@@ -184,6 +187,7 @@ const createTrpcCache = () => {
 };
 
 export const createPostrestContext = () => {
+  console.log(env.POSTGREST_URL, env.POSTGREST_API_KEY);
   return { client: createClient(env.POSTGREST_URL, env.POSTGREST_API_KEY) };
 };
 
@@ -197,6 +201,7 @@ export const createContext = async (request: Request): Promise<AppContext> => {
   const domain = createDomainContext();
   const deployment = createDeploymentContext(getRequestOrigin(request.url));
   const entri = createEntriContext();
+  console.log(authorization, postgrest);
   const userPlanFeatures = await createUserPlanContext(
     authorization,
     postgrest

@@ -17,8 +17,6 @@ const createRouter = (element: JSX.Element) =>
   ]);
 
 export const Basic: StoryFn<typeof Login> = () => {
-  const router = createRouter(
-    <Login isGoogleEnabled={false} isSecretLoginEnabled />
-  );
+  const router = createRouter(<Login />);
   return <RouterProvider router={router} />;
 };

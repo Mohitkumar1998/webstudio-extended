@@ -127,6 +127,146 @@ if (env.DEV_LOGIN === "true") {
   );
 }
 
+console.log("[auth] SAYUJ_AUTH_URL =", env.SAYUJ_AUTH_URL);
+
+// if (env.SAYUJ_AUTH_URL) {
+//   console.log("[auth] Registering 'credentials' strategy…");
+
+//   const credentialsStrategy = new FormStrategy(
+//     async ({ form, request }) => {
+//       console.log("[auth] credentials strategy invoked");
+
+//       const email = form.get("email")?.toString();
+//       const password = form.get("password")?.toString();
+
+//       if (!email || !password) {
+//         throw new Error("Email and password are required");
+//       }
+
+//       // Call Sayuj API
+//       const response = await fetch(env.SAYUJ_AUTH_URL, {
+//         method: "POST",
+//         headers: { "Content-Type": "application/json" },
+//         body: JSON.stringify({ email, password }),
+//       });
+
+//       if (!response.ok) {
+//         throw new Error("Invalid credentials");
+//       }
+
+//       type SayujAuthResponse = {
+//         token: string;
+//         role: string;
+//         email: string;
+//       };
+
+//       const data: SayujAuthResponse = await response.json();
+//       const token = data.token;
+//       const role = data.role ?? "user";
+
+//       try {
+//         const context = await createContext(request);
+//         const user = await db.user.createOrLoginWithEmail(context, {
+//           email: data.email, // make sure to use the API's response
+//           role,
+//           token,
+//         });
+
+//         return {
+//           userId: user.id,
+//           createdAt: Date.now(),
+//           role,
+//           jwt: token,
+//         };
+//       } catch (error) {
+//         if (error instanceof Error) {
+//           console.error({
+//             error,
+//             extras: {
+//               loginMethod: AUTH_PROVIDERS.LOGIN_CREDENTIALS,
+//             },
+//           });
+//         }
+//         throw error;
+//       }
+//     }
+//   );
+
+//   authenticator.use(credentialsStrategy, "credentials");
+//   console.log("[auth] 'credentials' strategy registered");
+
+// }
+
+if (env.SAYUJ_AUTH_URL) {
+  console.log("[auth] Registering 'credentials' strategy…");
+
+  const credentialsStrategy = new FormStrategy(async ({ form, request }) => {
+    console.log("[auth] credentials strategy invoked");
+
+    const email = form.get("email")?.toString();
+    const password = form.get("password")?.toString();
+
+    if (!email || !password) {
+      throw new Error("Email and password are required");
+    }
+
+    // 🟢 Mocking block: instead of calling fetch, simulate a response
+    if (env.MOCK_AUTH === true) {
+      console.log("[auth] Using mocked Sayuj API response");
+      // return {
+      //   userId: "mock-user-id",
+      //   createdAt: Date.now(),
+      //   role: "admin",
+      //   jwt: "mock-jwt-token",
+      // };
+      const context = await createContext(request);
+
+      const user = await db.user.createOrLoginWithDev(context, email);
+      console.log(user);
+      return {
+        userId: user.id,
+        createdAt: Date.now(),
+      };
+    }
+
+    // Otherwise, call the real API
+    const response = await fetch(env.SAYUJ_AUTH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Invalid credentials");
+    }
+
+    type SayujAuthResponse = {
+      token: string;
+      role: string;
+      email: string;
+    };
+
+    const data: SayujAuthResponse = await response.json();
+
+    const context = await createContext(request);
+    const user = await db.user.createOrLoginWithEmail(context, {
+      email: data.email,
+      role: data.role ?? "user",
+      token: data.token,
+    });
+
+    return {
+      userId: user.id,
+      createdAt: Date.now(),
+      role: data.role ?? "user",
+      jwt: data.token,
+    };
+  });
+
+  authenticator.use(credentialsStrategy, "credentials");
+  console.log("[auth] 'credentials' strategy registered");
+}
+
 export const findAuthenticatedUser = async (request: Request) => {
   const user = isBuilder(request)
     ? await builderAuthenticator.isAuthenticated(request)
