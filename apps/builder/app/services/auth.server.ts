@@ -89,36 +89,31 @@ if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {
 if (env.DEV_LOGIN === "true") {
   authenticator.use(
     new FormStrategy(async ({ form, request }) => {
-      const secretValue = form.get("secret");
+      const mail = form.get("email")?.toString() || "admin@sayuj.webstudio";
+      const password = form.get("password");
 
-      if (secretValue == null) {
-        throw new Error("Secret is required");
+      if (password == null) {
+        throw new Error("Password is required");
       }
 
-      const [secret, email = "hello@webstudio.is"] = secretValue
-        .toString()
-        .split(":");
+      try {
+        const context = await createContext(request);
 
-      if (secret === env.AUTH_SECRET) {
-        try {
-          const context = await createContext(request);
-
-          const user = await db.user.createOrLoginWithDev(context, email);
-          return {
-            userId: user.id,
-            createdAt: Date.now(),
-          };
-        } catch (error) {
-          if (error instanceof Error) {
-            console.error({
-              error,
-              extras: {
-                loginMethod: AUTH_PROVIDERS.LOGIN_DEV,
-              },
-            });
-          }
-          throw error;
+        const user = await db.user.createOrLoginWithDev(context, mail);
+        return {
+          userId: user.id,
+          createdAt: Date.now(),
+        };
+      } catch (error) {
+        if (error instanceof Error) {
+          console.error({
+            error,
+            extras: {
+              loginMethod: AUTH_PROVIDERS.LOGIN_DEV,
+            },
+          });
         }
+        throw error;
       }
 
       throw new Error("Secret is incorrect");

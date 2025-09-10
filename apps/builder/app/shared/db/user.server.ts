@@ -82,7 +82,7 @@ export const createOrLoginWithDev = async (
 ): Promise<User> => {
   const userData = {
     email,
-    username: "admin",
+    username: email.split("@")[0],
     image: "",
     provider: "dev",
   };

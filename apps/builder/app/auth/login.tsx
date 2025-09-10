@@ -3,6 +3,8 @@ import {
   Button,
   Flex,
   globalCss,
+  InputField,
+  Label,
   rawTheme,
   Text,
   theme,
@@ -26,12 +28,7 @@ export type LoginProps = {
   isSecretLoginEnabled?: boolean;
 };
 
-export const Login = ({
-  errorMessage,
-  isGithubEnabled,
-  isGoogleEnabled,
-  isSecretLoginEnabled,
-}: LoginProps) => {
+export const Login = ({ errorMessage }: LoginProps) => {
   globalStyles();
   return (
     <Flex
@@ -64,29 +61,25 @@ export const Login = ({
         <TooltipProvider>
           <Flex direction="column" gap="3" css={{ width: "100%" }}>
             <Form method="post" style={{ display: "contents" }}>
+              <Label htmlFor="email">Email</Label>
+              <InputField type="email" id="email" name="email" required />
+
+              <Label htmlFor="password">Password</Label>
+              <InputField
+                type="password"
+                id="password"
+                name="password"
+                required
+              />
+
               <Button
-                disabled={isGoogleEnabled === false}
-                prefix={<GoogleIcon size={22} />}
                 color="primary"
                 css={{ height: theme.spacing[15] }}
-                formAction={authPath({ provider: "google" })}
+                formAction={authPath({ provider: "dev" })}
               >
-                Sign in with Google
-              </Button>
-              <Button
-                disabled={isGithubEnabled === false}
-                prefix={<GithubIcon size={22} fill="currentColor" />}
-                color="ghost"
-                css={{
-                  border: `1px solid ${theme.colors.borderDark}`,
-                  height: theme.spacing[15],
-                }}
-                formAction={authPath({ provider: "github" })}
-              >
-                Sign in with GitHub
+                Login
               </Button>
             </Form>
-            {isSecretLoginEnabled && <SecretLogin />}
           </Flex>
         </TooltipProvider>
         {errorMessage ? (
